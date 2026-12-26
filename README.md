@@ -15,6 +15,11 @@ docs are at `/docs`. Postgres and Redis are available on localhost ports 5432 an
 6379. The API connects as a non-owner, `NOBYPASSRLS` database role; migrations use
 the separate migrator role.
 
+GitHub Actions runs tests, Ruff, a fresh PostgreSQL migration, and a Docker image
+build. The production deploy workflow is gated on the repository variable
+`RENDER_DEPLOY_ENABLED=true` and the secret `RENDER_DEPLOY_HOOK_URL`; provision and
+configure the Render API and worker services before enabling it.
+
 Use `docker compose down` to stop services; `docker compose down -v` also deletes
 the local database volume.
 
