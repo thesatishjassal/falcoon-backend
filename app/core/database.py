@@ -2,5 +2,22 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.core.config import get_settings
 
-engine = create_async_engine(get_settings().database_url, pool_pre_ping=True)
+
+def create_database_engine(database_url: str | None = None):
+    return create_async_engine(
+        database_url or get_settings().database_url,
+        pool_pre_ping=True,
+    )
+
+
+engine = create_database_engine()
 async_session_factory = async_sessionmaker(engine, expire_on_commit=False)
+
+
+async def get_session():
+    async with async_session_factory() as session:
+        yield session
+
+
+async def dispose_database() -> None:
+    await engine.dispose()
