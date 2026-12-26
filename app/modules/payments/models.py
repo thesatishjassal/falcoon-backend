@@ -2,6 +2,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     JSON,
+    CheckConstraint,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
@@ -23,6 +24,7 @@ json_type = JSON().with_variant(JSONB, "postgresql")
 class Payment(Base):
     __tablename__ = "payments"
     __table_args__ = (
+        CheckConstraint("amount_pence >= 0", name="payment_nonnegative_amount"),
         UniqueConstraint("provider", "provider_ref", name="uq_payments_provider_ref"),
         ForeignKeyConstraint(
             ["coach_id", "booking_id"],

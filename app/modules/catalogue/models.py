@@ -26,7 +26,10 @@ json_type = JSON().with_variant(JSONB, "postgresql")
 
 class Page(Base):
     __tablename__ = "pages"
-    __table_args__ = (UniqueConstraint("coach_id", "page_type", "version"),)
+    __table_args__ = (
+        CheckConstraint("version > 0", name="page_positive_version"),
+        UniqueConstraint("coach_id", "page_type", "version"),
+    )
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("page"))
     coach_id: Mapped[str] = mapped_column(
@@ -69,7 +72,11 @@ class Session(Base):
 
 class AvailabilityRule(Base):
     __tablename__ = "availability_rules"
-    __table_args__ = (UniqueConstraint("coach_id", "weekday", "start_time", "end_time"),)
+    __table_args__ = (
+        CheckConstraint("weekday BETWEEN 0 AND 6", name="availability_valid_weekday"),
+        CheckConstraint("start_time < end_time", name="availability_rule_time_order"),
+        UniqueConstraint("coach_id", "weekday", "start_time", "end_time"),
+    )
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("av"))
     coach_id: Mapped[str] = mapped_column(
@@ -86,6 +93,11 @@ class AvailabilityRule(Base):
 class AvailabilityException(Base):
     __tablename__ = "availability_exceptions"
     __table_args__ = (
+        CheckConstraint(
+            "(start_time IS NULL AND end_time IS NULL) OR "
+            "(start_time IS NOT NULL AND end_time IS NOT NULL AND start_time < end_time)",
+            name="availability_exception_time_order",
+        ),
         UniqueConstraint("coach_id", "date", "start_time", "end_time"),
         Index("ix_availability_exceptions_coach_date", "coach_id", "date"),
     )

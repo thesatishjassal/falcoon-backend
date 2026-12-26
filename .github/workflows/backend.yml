@@ -12,6 +12,17 @@ jobs:
   test-and-lint:
     name: Test and lint backend
     runs-on: ubuntu-latest
+    env:
+      POSTGRES_USER: falcoon_admin
+      POSTGRES_PASSWORD: ci-admin-password
+      POSTGRES_DB: falcoon
+      APP_DB_PASSWORD: ci-app-password
+      MIGRATOR_DB_PASSWORD: ci-migrator-password
+      DATABASE_URL: postgresql+asyncpg://falcoon_app:ci-app-password@localhost:5432/falcoon
+      MIGRATION_DATABASE_URL: postgresql+asyncpg://falcoon_migrator:ci-migrator-password@localhost:5432/falcoon
+      REDIS_URL: redis://localhost:6379/0
+      JWT_SECRET: ci-only-secret-not-used-for-live-data-32chars
+      TEST_DATABASE_URL: postgresql+asyncpg://falcoon_app:ci-app-password@localhost:5432/falcoon
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -24,6 +35,12 @@ jobs:
 
       - name: Install backend
         run: python -m pip install -e ".[dev]"
+
+      - name: Start clean PostgreSQL and Redis
+        run: docker compose up -d db redis
+
+      - name: Run first migration on the empty database
+        run: alembic upgrade head
 
       - name: Lint backend
         run: ruff check .

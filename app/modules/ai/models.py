@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, Numeric, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.ids import new_id
@@ -9,6 +9,10 @@ from app.db.base import Base
 
 class AIRun(Base):
     __tablename__ = "ai_runs"
+    __table_args__ = (
+        CheckConstraint("tokens_in >= 0 AND tokens_out >= 0", name="ai_nonnegative_tokens"),
+        CheckConstraint("cost >= 0", name="ai_nonnegative_cost"),
+    )
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("air"))
     coach_id: Mapped[str] = mapped_column(
