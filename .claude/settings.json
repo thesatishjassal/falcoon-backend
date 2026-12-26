@@ -1,0 +1,16 @@
+{
+  "agent": "backend-developer",
+  "permissions": {
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git merge *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.staging)",
+      "Read(./.env.production)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)"
+    ]
+  }
+}
