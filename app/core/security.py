@@ -28,6 +28,7 @@ def create_token(
     *,
     role: str | None = None,
     coach_id: str | None = None,
+    version: int | None = None,
 ) -> str:
     now = datetime.now(UTC)
     claims: dict[str, str | int] = {
@@ -41,6 +42,8 @@ def create_token(
         claims["role"] = role
     if coach_id is not None:
         claims["coach_id"] = coach_id
+    if version is not None:
+        claims["ver"] = version
     return jwt.encode(claims, get_settings().jwt_secret, algorithm="HS256")
 
 

@@ -5,6 +5,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     String,
     UniqueConstraint,
     func,
@@ -39,6 +40,9 @@ class User(Base):
     password_reset_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     refresh_token_hash: Mapped[str | None] = mapped_column(String(64))
     refresh_token_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    auth_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

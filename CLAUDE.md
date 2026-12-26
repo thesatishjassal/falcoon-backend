@@ -12,9 +12,18 @@ API for Falcoon, a platform where UK fitness and wellbeing coaches sell online c
 
 ## Commands
 
-BE-01 creates these. Update this list with the exact commands once they work.
+1. Copy `.env.example` to `.env` and set local-only passwords and a random `JWT_SECRET`.
+2. Start the stack: `docker-compose up --build`
+3. API docs: `http://localhost:8000/docs`
 
-- Start everything: `docker compose up`
-- Tests: `docker compose run --rm api pytest`
-- Lint: `docker compose run --rm api ruff check .`
-- Migrate: `docker compose run --rm api alembic upgrade head`
+Run local checks after `python -m pip install -e ".[dev]"`:
+
+- Tests: `pytest`
+- Lint: `ruff check .`
+- Offline migration SQL check: `alembic upgrade head --sql`
+- Migration against the Compose database: `docker-compose run --rm api alembic upgrade head`
+- Seed two development coaches: `docker-compose run --rm api python -m app.seed`
+
+The API uses the `falcoon_app` NOBYPASSRLS role, migrations use `falcoon_migrator`,
+and the worker uses a separate restricted `falcoon_worker` role. Do not use production
+credentials in local development.

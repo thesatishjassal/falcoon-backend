@@ -28,3 +28,31 @@ class BookingResponse(BaseModel):
     price_pence: int
     currency: str
     hold_expires_at: datetime | None
+
+
+class PaymentIntentResponse(BaseModel):
+    provider: str
+    client_secret: str
+    account_id: str
+
+
+class PublicBookingCreatedResponse(BaseModel):
+    booking_id: str
+    booking_token: str
+    status: str
+    hold_expires_at: datetime
+    amount_pence: int
+    currency: str
+    payment: PaymentIntentResponse
+
+
+class PublicBookingStatusResponse(BaseModel):
+    booking_id: str
+    status: str
+    starts_at: datetime
+    ends_at: datetime
+
+
+class SlotResponse(BaseModel):
+    starts_at: datetime
+    ends_at: datetime

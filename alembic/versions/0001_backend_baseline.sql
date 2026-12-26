@@ -301,6 +301,8 @@ CREATE POLICY users_scope ON users FOR ALL TO falcoon_app
 USING (
     id = nullif(current_setting('app.user_id', true), '')
     OR lower(email) = nullif(current_setting('app.login_email', true), '')
+    OR email_verification_hash = nullif(current_setting('app.email_verification_hash', true), '')
+    OR password_reset_hash = nullif(current_setting('app.password_reset_hash', true), '')
     OR current_setting('app.is_admin', true) = 'true'
 )
 WITH CHECK (
@@ -380,3 +382,23 @@ $$;
 CREATE TRIGGER audit_log_append_only
 BEFORE UPDATE OR DELETE ON audit_log
 FOR EACH ROW EXECUTE FUNCTION reject_audit_log_mutation();
+
+GRANT USAGE ON SCHEMA public TO falcoon_worker;
+
+GRANT SELECT, UPDATE ON outbox TO falcoon_worker;
+
+GRANT SELECT, UPDATE ON bookings TO falcoon_worker;
+
+CREATE POLICY outbox_worker_select ON outbox FOR SELECT TO falcoon_worker
+USING (sent_at IS NULL);
+
+CREATE POLICY outbox_worker_update ON outbox FOR UPDATE TO falcoon_worker
+USING (sent_at IS NULL)
+WITH CHECK (sent_at IS NULL OR sent_at IS NOT NULL);
+
+CREATE POLICY bookings_worker_select ON bookings FOR SELECT TO falcoon_worker
+USING (status = 'held' AND hold_expires_at <= now());
+
+CREATE POLICY bookings_worker_update ON bookings FOR UPDATE TO falcoon_worker
+USING (status = 'held' AND hold_expires_at <= now())
+WITH CHECK (status = 'expired' AND hold_expires_at <= now());

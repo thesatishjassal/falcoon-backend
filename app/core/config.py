@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     app_env: str = "local"
     database_url: str = "postgresql+asyncpg://falcoon:falcoon@localhost:5432/falcoon"
     migration_database_url: str | None = None
+    worker_database_url: str | None = None
     redis_url: str = "redis://localhost:6379/0"
     jwt_secret: str = "development-only-change-this-secret-before-deploying"
     access_token_minutes: int = Field(default=15, ge=1, le=60)

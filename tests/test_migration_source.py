@@ -29,3 +29,12 @@ def test_initial_migration_enforces_postgres_tenant_and_overlap_rules() -> None:
         encoding="utf-8"
     )
     assert "NOBYPASSRLS" in role_script
+
+
+def test_auth_version_migration_follows_baseline() -> None:
+    migration = (
+        ROOT / "alembic" / "versions" / "0002_auth_version.py"
+    ).read_text(encoding="utf-8")
+
+    assert 'down_revision: str | None = "0001_backend_baseline"' in migration
+    assert "ADD COLUMN auth_version INTEGER NOT NULL DEFAULT 0" in migration

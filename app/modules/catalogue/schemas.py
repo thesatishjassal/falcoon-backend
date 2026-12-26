@@ -60,3 +60,14 @@ class AvailabilityExceptionInput(BaseModel):
     start_time: time | None = None
     end_time: time | None = None
     is_blocked: bool = True
+
+
+class AvailabilityUpdate(BaseModel):
+    weekly_hours: list[AvailabilityRuleInput]
+    exceptions: list[AvailabilityExceptionInput]
+
+
+class PublicSiteResponse(BaseModel):
+    coach: dict[str, object]
+    pages: list[PageResponse]
+    sessions: list[SessionResponse]

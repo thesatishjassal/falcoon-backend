@@ -5,6 +5,18 @@ from fastapi.responses import JSONResponse
 from app.api.routes.health import router as health_router
 from app.core.errors import APIError
 from app.core.request_context import RequestIdMiddleware
+from app.modules.admin.router import router as admin_router
+from app.modules.ai.router import router as ai_router
+from app.modules.bookings.router import router as bookings_router
+from app.modules.catalogue.router import router as catalogue_router
+from app.modules.clients.router import router as clients_router
+from app.modules.identity.router import (
+    coach_website_keys_router,
+    public_router,
+)
+from app.modules.identity.router import router as identity_router
+from app.modules.notifications.router import router as notifications_router
+from app.modules.payments.router import router as payments_router
 
 app = FastAPI(
     title="Falcoon API",
@@ -13,6 +25,19 @@ app = FastAPI(
 )
 app.add_middleware(RequestIdMiddleware)
 app.include_router(health_router)
+for router in (
+    identity_router,
+    coach_website_keys_router,
+    public_router,
+    catalogue_router,
+    bookings_router,
+    payments_router,
+    notifications_router,
+    clients_router,
+    admin_router,
+    ai_router,
+):
+    app.include_router(router, prefix="/v1")
 
 
 @app.exception_handler(APIError)
